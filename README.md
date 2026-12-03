@@ -33,6 +33,7 @@ La aplicación mantiene SQLite en la computadora y **no copia los datos locales 
 - Las matrículas repetidas dentro del grupo no crean otro alumno ni sobrescriben los datos existentes. Se conserva el historial de importaciones, no el PDF original.
 - Agregar alumnos y materias manualmente.
 - Pase de lista por fecha: los alumnos sin registro aparecen presentes; los registros existentes se conservan al editarlos.
+- Al guardar, filtrar o ejecutar acciones que vuelven a la misma pantalla, se conserva la posición del formulario o de la lista.
 - Búsqueda por nombre o matrícula, contadores del grupo, marcado de todos presentes y confirmación antes de guardar.
 - El pase de lista avisa antes de descartar cambios, confirma el marcado masivo y adapta la lista a pantallas pequeñas. La importación y el guardado muestran su estado de carga.
 - Historial por fecha con acceso a edición y bitácora de cambios de estado y observación. Las observaciones de cambios anteriores a esta función no están disponibles en la bitácora.

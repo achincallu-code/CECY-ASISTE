@@ -1,13 +1,13 @@
 {% extends "base.html" %}{% block title %}Nuevo justificante · CECY_ASISTE{% endblock %}{% block content %}
 <a class="back-link" href="{{url_for('justifications')}}">← Justificantes</a>
 <header class="page-title"><span class="eyebrow">COMPROBANTES</span><h1>Registrar justificante</h1><p class="muted">Relaciona un comprobante con una materia, un alumno y la fecha de clase.</p></header>
-<form method="get" class="mini-form justification-form">
+<form id="justification-select-form" method="get" class="mini-form justification-form">
   <h2>Selecciona la materia</h2>
   <label>Grupo y materia<select name="subject_id" required><option value="">Selecciona una materia</option>{% for s in subjects %}<option value="{{s.id}}" {% if subject and subject.id==s.id %}selected{% endif %}>{{s.code}} · {{s.name}}</option>{% endfor %}</select></label>
   <button class="btn soft">Continuar</button>
 </form>
 {% if subject %}
-<form method="post" enctype="multipart/form-data" class="mini-form justification-form">
+<form id="justification-upload-form" method="post" enctype="multipart/form-data" class="mini-form justification-form">
   <input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="subject_id" value="{{subject.id}}">
   <h2>Datos del justificante</h2>
   <p class="muted">Grupo {{subject.code}} · {{subject.name}}</p>

@@ -3,7 +3,7 @@
 {% if data.warnings %}<div class="warning-box"><b>Observaciones del documento</b>{% for w in data.warnings %}<p>{{w}}</p>{% endfor %}</div>{% endif %}
 <div class="preview-summary import-groups-summary">{% for group in data.groups %}<article><span class="preview-group">{% if group.code %}GRUPO {{group.code}}{% else %}GRUPO SIN DETECTAR{% endif %}</span><b>{{group.student_count}} alumno{% if group.student_count != 1 %}s{% endif %}{% if group.row_count != group.student_count %} · {{group.row_count}} filas{% endif %}</b><small>{% if group.subjects %}{{group.subjects|join(', ')}}{% else %}Materia no detectada{% endif %}{% if group.semester %} · Semestre {{group.semester}}{% endif %}{% if group.shift %} · {{group.shift}}{% endif %}</small></article>{% endfor %}</div>
 <div class="info-strip import-info"><span>i</span><div><b>Revisa cada grupo antes de importar</b><p>Los grupos y alumnos se muestran separados según los encabezados del PDF. Corrige cualquier grupo no detectado y verifica nombres, matrículas y números de lista; no se completan datos ausentes. Si una matrícula ya existe en el grupo, se conserva el alumno existente sin modificarlo.</p></div></div>
-<form method="post" class="import-review" novalidate>
+<form id="import-review-form" method="post" class="import-review" novalidate>
   <input type="hidden" name="token" value="{{session.get('pending_import_token')}}">
   {% for group in data.groups %}
   <section class="import-group" aria-labelledby="import-group-{{loop.index}}">

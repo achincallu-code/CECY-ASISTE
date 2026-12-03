@@ -5,7 +5,7 @@
 <article class="justification-card" id="just-{{item.id}}">
   <div class="justification-heading"><div><span class="eyebrow">GRUPO {{item.group_code}} · {{item.subject_name}}</span><h2>{{item.student_name}}</h2><p class="muted">Matrícula {{item.control_number}} · Fecha de clase {{item.day}}</p></div><span class="status-tag justification-{{item.status|lower}}">{{item.status}}</span></div>
   <div class="justification-meta"><a class="section-link" href="{{url_for('justification_file',justification_id=item.id)}}">Descargar {{item.filename}}</a><span>Último cambio: {{item.updated_by_name}} · {{item.updated_at}} (UTC)</span></div>
-  <div class="justification-actions"><form method="post" action="{{url_for('update_justification_status',justification_id=item.id)}}" class="justification-status-form">
+  <div class="justification-actions"><form id="justification-status-{{item.id}}" data-scroll-return="{{url_for('justifications')}}" method="post" action="{{url_for('update_justification_status',justification_id=item.id)}}" class="justification-status-form">
     <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
     <label>Estado<select name="status" aria-label="Estado del justificante de {{item.student_name}}">{% for status in statuses %}<option value="{{status}}" {% if item.status==status %}selected{% endif %}>{{status}}</option>{% endfor %}</select></label>
     <button class="btn soft">Actualizar estado</button>

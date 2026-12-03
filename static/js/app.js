@@ -1,4 +1,27 @@
 document.addEventListener("DOMContentLoaded",()=>{
+ const scrollRestoreKey="cecy-asiste-scroll-restore";
+ function rememberScrollPosition(returnPath,anchorId){
+   const anchor=anchorId?document.getElementById(anchorId):null;
+   sessionStorage.setItem(scrollRestoreKey,JSON.stringify({
+     path:new URL(returnPath||location.pathname,location.href).pathname,
+     y:window.scrollY,
+     anchorId:anchor?.id||"",
+     anchorTop:anchor?anchor.getBoundingClientRect().top:null
+   }));
+ }
+ const savedScroll=sessionStorage.getItem(scrollRestoreKey);
+ if(savedScroll){
+   sessionStorage.removeItem(scrollRestoreKey);
+   const state=JSON.parse(savedScroll);
+   if(state.path===location.pathname&&Number.isFinite(state.y)){
+     requestAnimationFrame(()=>{
+       let position=state.y;
+       const anchor=state.anchorId?document.getElementById(state.anchorId):null;
+       if(anchor&&Number.isFinite(state.anchorTop))position+=anchor.getBoundingClientRect().top-state.anchorTop;
+       window.scrollTo(0,Math.max(0,position));
+     });
+   }
+ }
  document.querySelectorAll("[data-password-toggle]").forEach(button=>{
    const input=document.getElementById(button.getAttribute("aria-controls"));
    if(!input)return;
@@ -44,19 +67,25 @@ document.addEventListener("DOMContentLoaded",()=>{
  [form,confirmForm].filter(Boolean).forEach(f=>f.addEventListener("submit",event=>{if(!event.defaultPrevented)dirty=false;}));
  document.addEventListener("click",event=>{
    const link=event.target.closest("a[href]");
-   if(!dirty||!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute("download"))return;
+   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute("download"))return;
    const destination=new URL(link.href,location.href);
-   if(destination.origin===location.origin&&destination.pathname===location.pathname&&destination.search===location.search)return;
-   if(!window.confirm("Hay cambios sin guardar. ¿Deseas descartarlos y salir?"))event.preventDefault();
-   else dirty=false;
+   const samePath=destination.origin===location.origin&&destination.pathname===location.pathname;
+   if(samePath&&destination.search===location.search)return;
+   if(dirty){
+     if(!window.confirm("Hay cambios sin guardar. ¿Deseas descartarlos y salir?")){event.preventDefault();return;}
+     dirty=false;
+   }
+   if(samePath&&destination.hash===location.hash)rememberScrollPosition(destination.pathname,link.id);
  });
  window.addEventListener("beforeunload",event=>{if(dirty){event.preventDefault();event.returnValue="";}});
  document.querySelectorAll("form").forEach(f=>f.addEventListener("submit",event=>{
    const button=event.submitter;
-   if(event.defaultPrevented||!button)return;
-   if(button.dataset.confirm&&!window.confirm(button.dataset.confirm)){event.preventDefault();return;}
-   if(!button.dataset.loading)return;
-   if(f.dataset.submitting==="true"){event.preventDefault();return;}
+   if(event.defaultPrevented)return;
+   if(button?.dataset.confirm&&!window.confirm(button.dataset.confirm)){event.preventDefault();return;}
+   if(button?.dataset.loading&&f.dataset.submitting==="true"){event.preventDefault();return;}
+   const anchorId=f.dataset.scrollAnchor||f.id;
+   rememberScrollPosition(f.dataset.scrollReturn||location.pathname,anchorId);
+   if(!button?.dataset.loading)return;
    f.dataset.submitting="true";
    f.setAttribute("aria-busy","true");
    button.setAttribute("aria-live","polite");

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Reportes · CECY_ASISTE{% endblock %}{% block content %}
 <a class="back-link" href="{{url_for('group_detail',group_id=subject.group_id)}}">← Grupo {{subject.code}}</a>
 <header class="page-title"><span class="eyebrow">IMPRESIÓN · GRUPO {{subject.code}}</span><h1>Generar reporte PDF</h1><p class="muted">{{subject.name}}</p></header>
-<form method="get" action="{{url_for('print_pdf',subject_id=subject.id)}}" class="mini-form report-form">
+<form id="report-form" method="get" action="{{url_for('print_pdf',subject_id=subject.id)}}" class="mini-form report-form">
   <h2>Diseño y fechas</h2>
   <label>Diseño<select name="formato"><option value="lista" {% if selected_format=='lista' %}selected{% endif %}>Lista de asistencia compacta</option><option value="detallado" {% if selected_format=='detallado' %}selected{% endif %}>Reporte detallado con estadísticas</option></select></label>
   <label>Filtro<select name="filtro"><option value="todos" {% if selected_filter=='todos' %}selected{% endif %}>Todos los registros</option><option value="dia" {% if selected_filter=='dia' %}selected{% endif %}>Día</option><option value="semana" {% if selected_filter=='semana' %}selected{% endif %}>Semana (lunes a domingo)</option><option value="mes" {% if selected_filter=='mes' %}selected{% endif %}>Mes</option><option value="periodo" {% if selected_filter=='periodo' %}selected{% endif %}>Periodo personalizado</option></select></label>

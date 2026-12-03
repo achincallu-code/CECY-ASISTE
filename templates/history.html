@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Historial · CECY_ASISTE{% endblock %}{% block content %}
 <a class="back-link" href="{{url_for('group_detail',group_id=subject.group_id)}}">← Volver al grupo {{subject.code}}</a>
 <header class="page-title"><span class="eyebrow">CONSULTA DE REGISTROS · GRUPO {{subject.code}}</span><h1>Historial de asistencia</h1><p class="muted">{{subject.name}} · Todos los días en una sola lista.</p></header>
-<form class="filter-bar" method="get"><label>Desde<input type="date" name="desde" value="{{start}}"></label><label>Hasta<input type="date" name="hasta" value="{{end}}"></label><button class="btn soft">Filtrar</button><a class="btn text-btn" href="{{url_for('history',subject_id=subject.id)}}">Limpiar</a></form>
+<form id="history-filter-form" class="filter-bar" method="get"><label>Desde<input type="date" name="desde" value="{{start}}"></label><label>Hasta<input type="date" name="hasta" value="{{end}}"></label><button class="btn soft">Filtrar</button><a class="btn text-btn" href="{{url_for('history',subject_id=subject.id)}}">Limpiar</a></form>
 {% if not filter_error %}
 {% if dates %}
 <div class="history-export-row" role="group" aria-label="PDF para imprimir">
