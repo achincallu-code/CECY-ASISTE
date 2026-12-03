@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}Historial · CECY_ASISTE{% endblock %}{% block content %}
+<a class="back-link" href="{{url_for('group_detail',group_id=subject.group_id)}}">← Volver al grupo {{subject.code}}</a>
+<header class="page-title"><span class="eyebrow">CONSULTA DE REGISTROS · GRUPO {{subject.code}}</span><h1>Historial de asistencia</h1><p class="muted">{{subject.name}} · Todos los días en una sola lista.</p></header>
+<form class="filter-bar" method="get"><label>Desde<input type="date" name="desde" value="{{start}}"></label><label>Hasta<input type="date" name="hasta" value="{{end}}"></label><button class="btn soft">Filtrar</button><a class="btn text-btn" href="{{url_for('history',subject_id=subject.id)}}">Limpiar</a></form>
+{% if not filter_error %}
+{% if dates %}
+<div class="history-export-row" role="group" aria-label="PDF para imprimir">
+  <span class="history-export-label">Generar para imprimir:</span>
+  <a class="btn soft" href="{{url_for('print_pdf',subject_id=subject.id,formato='lista',desde=start,hasta=end)}}">Lista compacta PDF</a>
+  <a class="btn primary" href="{{url_for('print_pdf',subject_id=subject.id,formato='detallado',desde=start,hasta=end)}}">Reporte detallado PDF</a>
+  <a class="btn text-btn" href="{{url_for('report_options',subject_id=subject.id,desde=start,hasta=end)}}">Más opciones</a>
+</div>
+<section class="history-matrix" aria-label="Asistencias guardadas por alumno y fecha">
+  <div class="history-matrix-intro">
+    <div><b>{{students|length}} alumnos · {{dates|length}} días registrados</b><p>Toca una fecha para editar el pase de lista de ese día.</p></div>
+    <div class="history-legend" aria-label="Leyenda de estados">
+      <span><b class="history-mark history-presente">●</b> Presente</span>
+      <span><b class="history-mark history-falta">F</b> Falta</span>
+      <span><b class="history-mark history-retardo">R</b> Retardo</span>
+      <span><b class="history-mark history-justificada">J</b> Justificada</span>
+      <span><b class="history-mark history-empty">—</b> Sin registro</span>
+    </div>
+  </div>
+  <div class="table-panel"><div class="table-scroll history-matrix-scroll" tabindex="0" role="region" aria-label="Tabla de asistencia; desplázate horizontalmente para ver más días y baja la página para ver más alumnos">
+    <table class="history-matrix-table" aria-label="Alumnos y estados de asistencia por fecha">
+      <thead><tr><th scope="col">No.</th><th scope="col">Alumno</th><th scope="col">Matrícula</th>
+      {% for day in dates %}<th scope="col" class="history-date-heading"><a href="{{url_for('attendance',subject_id=subject.id,day=day)}}" aria-label="Editar asistencia del {{day}}"><span>{{day[8:10]}}/{{day[5:7]}}</span><small>{{day[:4]}}</small></a></th>{% endfor %}
+      </tr></thead>
+      <tbody>{% for st in students %}{% set student_records=attendance_by_student.get(st.id,{}) %}
+        <tr><td>{{st.list_number}}</td><td class="history-student-name" title="{{st.full_name}}">{{st.full_name}}</td><td>{{st.control_number}}</td>
+          {% for day in dates %}{% set record=student_records.get(day) %}<td class="history-date-cell">
+            {% if record %}<span class="history-mark history-{{record.status|lower}}" title="{{record.status}}{% if record.note %}: {{record.note}}{% endif %}" aria-label="{{record.status}} para {{st.full_name}} el {{day}}">{{history_status_symbols[record.status]}}</span>
+            {% else %}<span class="history-mark history-empty" aria-label="Sin registro guardado">—</span>{% endif %}
+            {% for j in justifications_by_attendance.get((st.id,day),[]) %}<a class="history-justification justification-{{j.status|lower}}" href="{{url_for('justifications',_anchor='just-' ~ j.id)}}" title="Justificante {{j.status}}" aria-label="Justificante {{j.status}} de {{st.full_name}} el {{day}}">J</a>{% endfor %}
+          </td>{% endfor %}
+        </tr>
+      {% endfor %}</tbody>
+    </table>
+  </div></div>
+</section>
+{% else %}
+<div class="history-empty-state"><b>No hay registros para ese periodo.</b><p>Cambia las fechas o registra una asistencia para que aparezca aquí.</p><a class="btn primary" href="{{url_for('attendance',subject_id=subject.id)}}">Registrar asistencia</a></div>
+{% endif %}
+<details class="history-log-details"><summary>Historial de modificaciones <small>Desplegar bitácora</small></summary>
+<div class="table-panel"><div class="table-scroll" tabindex="0" role="region" aria-label="Historial de modificaciones"><table><thead><tr><th>Modificado</th><th>Fecha de clase</th><th>Alumno</th><th>Estado anterior</th><th>Estado nuevo</th><th>Observación anterior</th><th>Observación nueva</th><th>Profesor</th></tr></thead><tbody>
+{% for c in changes %}<tr><td>{{c.changed_at}}</td><td>{{c.day}}</td><td>{{c.full_name}}<br><small>{{c.control_number}}</small></td><td>{{c.previous_status or 'Registro inicial'}}</td><td>{{c.new_status}}</td><td>{% if c.previous_status is none %}—{% elif c.previous_note is none %}No disponible{% else %}{{c.previous_note or '—'}}{% endif %}</td><td>{% if c.new_note is none %}No disponible{% else %}{{c.new_note or '—'}}{% endif %}</td><td>{{c.teacher_name}}</td></tr>{% else %}<tr><td colspan="8" class="empty-cell">No hay modificaciones para ese periodo.</td></tr>{% endfor %}
+</tbody></table></div></div></details>
+{% endif %}{% endblock %}

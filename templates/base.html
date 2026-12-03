@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101f3c">
+  <title>{% block title %}CECY_ASISTE{% endblock %}</title>
+  <link rel="stylesheet" href="{{url_for('static',filename='css/style.css')}}">
+</head>
+<body>
+{% if session.get('teacher_id') %}
+<aside class="sidebar">
+  <a class="brand" href="{{url_for('dashboard')}}" aria-label="CECY_ASISTE, ir al panel">
+    <span class="logo" aria-hidden="true">C</span>
+    <span>CECY_ASISTE<small>ESPACIO DOCENTE</small></span>
+  </a>
+  <div class="nav-label">ESPACIO DE TRABAJO</div>
+  <nav aria-label="Navegación principal">
+    <a class="{% if request.endpoint in ['dashboard','group_detail','attendance','history','report_options'] %}active{% endif %}" href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Panel principal</span>
+    </a>
+    <a class="{% if request.endpoint in ['import_pdf','preview_import'] %}active{% endif %}" href="{{url_for('import_pdf')}}" {% if request.endpoint in ['import_pdf','preview_import'] %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Importar listas</span>
+    </a>
+    <a class="{% if request.endpoint in ['justifications','new_justification'] %}active{% endif %}" href="{{url_for('justifications')}}" {% if request.endpoint in ['justifications','new_justification'] %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Justificantes</span>
+    </a>
+    <a class="{% if request.endpoint=='settings' %}active{% endif %}" href="{{url_for('settings')}}" {% if request.endpoint=='settings' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span>Actividad y ajustes</span>
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="profile-avatar">{{session.get('teacher_name','P')[:1]|upper}}</div>
+    <div class="profile-text"><b>{{session.get('teacher_name','Profesor')}}</b><small>Cuenta de profesor</small></div>
+    <a class="logout" href="{{url_for('logout')}}" aria-label="Cerrar sesión" title="Cerrar sesión">↪</a>
+  </div>
+</aside>
+{% endif %}
+<main class="{% if session.get('teacher_id') %}app-main{% else %}auth-main{% endif %}">
+  {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="alerts" aria-live="polite">{% for cat,msg in messages %}<div class="alert {{cat}}" {% if cat=='error' %}role="alert"{% endif %}>{{msg}}</div>{% endfor %}</div>{% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{url_for('static',filename='js/app.js')}}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Confirmar asistencia · CECY_ASISTE{% endblock %}{% block content %}
+<header class="page-title"><span class="eyebrow">CONFIRMACIÓN · GRUPO {{subject.code}}</span><h1>Revisa el pase de lista</h1><p class="muted">{{subject.name}} · Fecha de clase: {{selected}}</p></header>
+<div class="attendance-controls attendance-totals-confirm"><span class="tot present"><b>{{counts.get('Presente',0)}}</b> Presentes</span><span class="tot absent"><b>{{counts.get('Falta',0)}}</b> Faltas</span><span class="tot late"><b>{{counts.get('Retardo',0)}}</b> Retardos</span><span class="tot justified"><b>{{counts.get('Justificada',0)}}</b> Justificadas</span></div>
+<div class="table-panel"><div class="table-scroll" tabindex="0" role="region" aria-label="Resumen de asistencia"><table><thead><tr><th>No.</th><th>Alumno</th><th>Matrícula</th><th>Estado</th><th>Observación</th></tr></thead><tbody>
+{% for st in students %}{% set r=records[st.id] %}<tr><td>{{st.list_number}}</td><td>{{st.full_name}}</td><td>{{st.control_number}}</td><td>{{r.status}}</td><td>{{r.note or '—'}}</td></tr>{% endfor %}
+</tbody></table></div></div>
+<form method="post" class="confirm-import" id="attendance-confirm-form">
+  <input type="hidden" name="day" value="{{selected}}">
+  {% for st in students %}{% set r=records[st.id] %}<input type="hidden" name="status_{{st.id}}" value="{{r.status}}"><input type="hidden" name="note_{{st.id}}" value="{{r.note}}">{% endfor %}
+  <p><b>¿Guardar esta asistencia?</b><small>Podrás editarla posteriormente desde el historial.</small></p>
+  <div class="review-actions"><a class="btn text-btn" href="{{url_for('group_detail',group_id=subject.group_id)}}">Cancelar</a><button class="btn soft" name="action" value="edit">Volver a editar</button><button class="btn primary" name="action" value="confirm" data-loading="Guardando asistencia...">Confirmar y guardar ✓</button></div>
+</form>{% endblock %}

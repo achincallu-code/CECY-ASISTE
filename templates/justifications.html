@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Justificantes · CECY_ASISTE{% endblock %}{% block content %}
+<header class="welcome-row"><div><span class="eyebrow">COMPROBANTES</span><h1>Justificantes</h1><p class="muted">Consulta los documentos y revisa su estado sin cambiar la asistencia.</p></div><a class="btn primary" href="{{url_for('new_justification')}}">＋ Registrar justificante</a></header>
+<div class="info-strip justification-info"><span>i</span><div><b>Revisión independiente</b><p>Aprobar o rechazar un justificante no modifica la asistencia. Si corresponde, cambia el estado manualmente en el pase de lista y confirma el guardado.</p></div></div>
+{% for item in items %}
+<article class="justification-card" id="just-{{item.id}}">
+  <div class="justification-heading"><div><span class="eyebrow">GRUPO {{item.group_code}} · {{item.subject_name}}</span><h2>{{item.student_name}}</h2><p class="muted">Matrícula {{item.control_number}} · Fecha de clase {{item.day}}</p></div><span class="status-tag justification-{{item.status|lower}}">{{item.status}}</span></div>
+  <div class="justification-meta"><a class="section-link" href="{{url_for('justification_file',justification_id=item.id)}}">Descargar {{item.filename}}</a><span>Último cambio: {{item.updated_by_name}} · {{item.updated_at}} (UTC)</span></div>
+  <div class="justification-actions"><form method="post" action="{{url_for('update_justification_status',justification_id=item.id)}}" class="justification-status-form">
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+    <label>Estado<select name="status" aria-label="Estado del justificante de {{item.student_name}}">{% for status in statuses %}<option value="{{status}}" {% if item.status==status %}selected{% endif %}>{{status}}</option>{% endfor %}</select></label>
+    <button class="btn soft">Actualizar estado</button>
+  </form><a class="btn text-btn" href="{{url_for('attendance',subject_id=item.subject_id,day=item.day)}}">Abrir pase de lista</a></div>
+  <details class="justification-log"><summary>Historial de estados</summary><ul>{% for change in changes_by_id[item.id] %}<li>{{change.changed_at}} (UTC) · {{change.teacher_name}} · {{change.previous_status or 'Registro inicial'}} → {{change.new_status}}</li>{% endfor %}</ul></details>
+</article>
+{% else %}<section class="empty-state"><h3>Aún no hay justificantes</h3><p>Registra un comprobante para relacionarlo con un alumno y una fecha.</p><a class="btn primary" href="{{url_for('new_justification')}}">Registrar justificante</a></section>{% endfor %}
+{% endblock %}

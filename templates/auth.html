@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ "Iniciar sesión" if mode == "login" else "Crear cuenta" }} | CECY_ASISTE{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <aside class="auth-visual">
+    <a class="auth-brand" href="{{ url_for('login') }}" aria-label="CECY_ASISTE, inicio">
+      <span class="auth-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="m3.5 9.5 12.5-5 12.5 5-12.5 5-12.5-5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M8 11.5v5c0 2.7 3.5 4.7 8 4.7s8-2 8-4.7v-5M27 10v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.5 18.2c3.6-.9 7.2.1 10.5 2.7 3.3-2.6 6.9-3.6 10.5-2.7v9c-3.7-.8-7.2.1-10.5 2.5-3.3-2.4-6.8-3.3-10.5-2.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M16 21v8" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+      </span>
+      <span class="auth-brand-label"><b>CECY_ASISTE</b><small>Tu espacio docente</small></span>
+    </a>
+
+    <div class="auth-visual-copy">
+      <span class="auth-overline"><span></span> TU ESPACIO DOCENTE</span>
+      <h1>Más tiempo para enseñar.<br><em>Todo en orden.</em></h1>
+      <p>Organiza tus grupos, registra asistencias y consulta tus reportes desde un solo lugar.</p>
+
+      <ul class="auth-benefits">
+        <li>
+          <span class="auth-benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v13H4zM8 9h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span><b>Grupos y materias</b><small>Tu información, organizada.</small></span>
+        </li>
+        <li>
+          <span class="auth-benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.8v3M17 3.8v3M4.5 8.5h15M6 5.5h12a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 18 19.5H6A1.5 1.5 0 0 1 4.5 18V7A1.5 1.5 0 0 1 6 5.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m8 13 2 2 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span><b>Asistencia sin complicaciones</b><small>Registra tu clase en pocos pasos.</small></span>
+        </li>
+        <li>
+          <span class="auth-benefit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V9m7 10V5m7 14v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 19.5h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <span><b>Reportes claros</b><small>Consulta la información registrada.</small></span>
+        </li>
+      </ul>
+    </div>
+
+    <p class="auth-visual-footer">Aprender también es avanzar</p>
+    <span class="auth-orb auth-orb-one" aria-hidden="true"></span>
+    <span class="auth-orb auth-orb-two" aria-hidden="true"></span>
+  </aside>
+
+  <div class="auth-form-side">
+    <div class="auth-form">
+      <div class="auth-form-heading">
+        <span class="auth-form-kicker">{{ "CONFIGURACIÓN INICIAL" if mode == "register" else "BIENVENIDO DE VUELTA" }}</span>
+        <h2>{{ "Crea tu cuenta docente" if mode == "register" else "Inicia sesión" }}</h2>
+        <p>
+          {{ "Configura el acceso inicial a CECY_ASISTE para comenzar a organizar tus clases." if mode == "register" else "Ingresa tus datos para continuar con tus grupos y asistencias." }}
+        </p>
+      </div>
+
+      <form method="post" class="auth-form-fields">
+        {% if mode == "register" %}
+        <label class="auth-field">
+          <span>Nombre completo</span>
+          <input type="text" name="full_name" placeholder="Ej. María García López" autocomplete="name" required>
+        </label>
+        {% endif %}
+
+        <label class="auth-field">
+          <span>Correo electrónico</span>
+          <span class="auth-input-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input type="email" name="email" placeholder="nombre@escuela.edu.mx" autocomplete="email" required>
+          </span>
+        </label>
+
+        <label class="auth-field">
+          <span>Contraseña</span>
+          <span class="auth-password-wrap">
+            <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="auth-password" type="password" name="password" placeholder="{{ 'Crea una contraseña segura' if mode == 'register' else 'Escribe tu contraseña' }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" {% if mode == "register" %}minlength="9" aria-describedby="password-hint"{% endif %} required>
+            <button type="button" class="auth-password-toggle" data-password-toggle aria-controls="auth-password" aria-label="Mostrar contraseña" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.8"/><path class="auth-eye-slash" d="m4 4 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span data-password-label>Mostrar</span>
+            </button>
+          </span>
+          {% if mode == "register" %}<small id="password-hint" class="auth-field-hint">Usa al menos 9 caracteres.</small>{% endif %}
+        </label>
+
+        <button type="submit" class="auth-submit">
+          <span>{{ "Crear cuenta docente" if mode == "register" else "Entrar a CECY_ASISTE" }}</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+      {% if mode == "login" and can_register %}
+      <div class="auth-switch">
+        <span>¿Primera vez configurando el sistema?</span>
+        <a href="{{ url_for('register') }}">Crear cuenta</a>
+      </div>
+      {% elif mode == "register" %}
+      <div class="auth-switch">
+        <span>¿Ya tienes una cuenta?</span>
+        <a href="{{ url_for('login') }}">Iniciar sesión</a>
+      </div>
+      <p class="auth-registration-note">Esta es la configuración inicial del sistema. Después de crear la cuenta, el registro público se desactiva.</p>
+      {% endif %}
+
+      <div class="auth-trust">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 16 5v4.7c0 3.4-2.5 6.1-6 7.8-3.5-1.7-6-4.4-6-7.8V5l6-2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.5 9.8 1.7 1.7 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Acceso privado para docentes</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

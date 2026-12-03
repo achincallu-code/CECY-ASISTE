@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block title %}Vista previa · CECY_ASISTE{% endblock %}{% block content %}
+<header class="page-title"><span class="eyebrow">REVISIÓN ANTES DE GUARDAR</span><h1>Vista previa de importación</h1><p class="muted">{{filename}} · {{data.students|length}} filas detectadas · {{data.groups|selectattr('code')|list|length}} grupos con nombre detectado</p></header>
+{% if data.warnings %}<div class="warning-box"><b>Observaciones del documento</b>{% for w in data.warnings %}<p>{{w}}</p>{% endfor %}</div>{% endif %}
+<div class="preview-summary import-groups-summary">{% for group in data.groups %}<article><span class="preview-group">{% if group.code %}GRUPO {{group.code}}{% else %}GRUPO SIN DETECTAR{% endif %}</span><b>{{group.student_count}} alumno{% if group.student_count != 1 %}s{% endif %}{% if group.row_count != group.student_count %} · {{group.row_count}} filas{% endif %}</b><small>{% if group.subjects %}{{group.subjects|join(', ')}}{% else %}Materia no detectada{% endif %}{% if group.semester %} · Semestre {{group.semester}}{% endif %}{% if group.shift %} · {{group.shift}}{% endif %}</small></article>{% endfor %}</div>
+<div class="info-strip import-info"><span>i</span><div><b>Revisa cada grupo antes de importar</b><p>Los grupos y alumnos se muestran separados según los encabezados del PDF. Corrige cualquier grupo no detectado y verifica nombres, matrículas y números de lista; no se completan datos ausentes. Si una matrícula ya existe en el grupo, se conserva el alumno existente sin modificarlo.</p></div></div>
+<form method="post" class="import-review" novalidate>
+  <input type="hidden" name="token" value="{{session.get('pending_import_token')}}">
+  {% for group in data.groups %}
+  <section class="import-group" aria-labelledby="import-group-{{loop.index}}">
+    <header class="import-group-heading">
+      <div><span class="eyebrow">GRUPO DETECTADO</span><h2 id="import-group-{{loop.index}}">{% if group.code %}{{group.code}}{% else %}Sin grupo detectado{% endif %}</h2></div>
+      <span class="count-pill">{{group.student_count}} alumno{% if group.student_count != 1 %}s{% endif %}{% if group.row_count != group.student_count %} · {{group.row_count}} filas{% endif %}</span>
+    </header>
+    {% if group.career or group.semester or group.shift or group.period %}<p class="import-group-meta">{% if group.career %}{{group.career}}{% endif %}{% if group.semester %} · Semestre {{group.semester}}{% endif %}{% if group.shift %} · {{group.shift}}{% endif %}{% if group.period %} · Periodo {{group.period}}{% endif %}</p>{% endif %}
+    {% for i in group.student_indexes %}
+    {% set s = data.students[i] %}
+    <article class="review-card{% if s.errors %} review-incomplete{% endif %}">
+    <div class="review-heading"><div><span class="eyebrow">FILA {{i + 1}} · PÁGINA {{s.page}}</span><h2>{{s.full_name or 'Registro incompleto'}}</h2></div>
+      {% if s.errors %}<span class="review-badge error-badge">Requiere corrección</span>{% elif s.duplicate %}<span class="review-badge">Alumno repetido</span>{% else %}<span class="review-badge">Para revisar</span>{% endif %}
+    </div>
+    {% if s.errors %}<ul class="review-errors">{% for error in s.errors %}<li>{{error}}</li>{% endfor %}</ul>{% endif %}
+    {% if s.duplicate %}<p class="review-note">Esta matrícula se repite en el mismo grupo; el alumno se guardará una sola vez.</p>{% endif %}
+    <p class="original-line"><b>Texto original detectado:</b> {{s.original|default('No disponible para esta vista previa.', true)}}</p>
+    {% if s.original_fields %}<details class="original-details"><summary>Ver datos detectados originalmente</summary><p>Grupo: {{s.original_fields.group or '—'}} · No.: {{s.original_fields.list_number}} · Matrícula: {{s.original_fields.control_number or '—'}} · Nombre: {{s.original_fields.full_name or '—'}}</p><p>Materia: {{s.original_fields.subject or '—'}} · Carrera: {{s.original_fields.career or '—'}} · Semestre: {{s.original_fields.semester or '—'}} · Turno: {{s.original_fields.shift or '—'}} · Periodo: {{s.original_fields.period or '—'}} · Profesor: {{s.original_fields.teacher or '—'}}</p></details>{% endif %}
+    <div class="review-fields">
+      <label>Grupo *<input name="group_{{i}}" value="{{s.group}}" required></label>
+      <label>No. de lista *<input name="list_number_{{i}}" type="number" min="1" max="999" value="{{s.list_number}}" required></label>
+      <label>Matrícula *<input name="control_number_{{i}}" value="{{s.control_number}}" required></label>
+      <label class="review-name">Nombre y apellidos *<input name="full_name_{{i}}" value="{{s.full_name}}" required></label>
+      <label>Materia<input name="subject_{{i}}" value="{{s.subject}}"></label>
+      <label>Carrera<input name="career_{{i}}" value="{{s.career}}"></label>
+      <label>Semestre<input name="semester_{{i}}" value="{{s.semester}}"></label>
+      <label>Turno<input name="shift_{{i}}" value="{{s.shift}}"></label>
+      <label>Periodo<input name="period_{{i}}" value="{{s.period}}"></label>
+      <label>Profesor<input name="teacher_{{i}}" value="{{s.teacher}}"></label>
+    </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  <div class="confirm-import"><p><b>¿Los datos son correctos?</b><small>Solo se guardarán al confirmar. El PDF original no se conservará.</small></p><div class="review-actions"><button class="btn soft" name="action" value="cancel" formnovalidate data-confirm="Se descartará esta vista previa y sus correcciones. ¿Cancelar la importación?">Cancelar importación</button><button class="btn primary" name="action" value="confirm" data-loading="Importando listas...">Confirmar e importar ✓</button></div></div>
+</form>{% endblock %}

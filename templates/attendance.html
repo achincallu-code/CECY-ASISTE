@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Pase de lista · CECY_ASISTE{% endblock %}{% block content %}
+<a class="back-link" href="{{url_for('group_detail',group_id=subject.group_id)}}">← Grupo {{subject.code}}</a>
+<header class="page-title attendance-title"><span class="eyebrow">REGISTRO DE CLASE · GRUPO {{subject.code}}</span><h1>{{subject.name}}</h1><p class="muted">Los alumnos sin registro aparecen presentes. Los registros guardados conservan su estado.</p></header>
+<div class="attendance-controls">
+  <form method="get" class="attendance-date-form" id="attendance-date-form"><label>Fecha de clase<input type="date" name="day" value="{{selected}}" required></label><button class="btn soft">Consultar fecha</button></form>
+  <a class="btn soft" href="{{url_for('history',subject_id=subject.id)}}">Todas las asistencias</a>
+</div>
+<form method="post" id="attendance-form" data-unsaved="{{ 'true' if unsaved else 'false' }}">
+  <input type="hidden" name="day" value="{{selected}}">
+  <div class="attendance-controls">
+    <label class="attendance-search">Buscar alumno<input type="search" id="student-search" placeholder="Nombre o matrícula" autocomplete="off"></label>
+    <button type="button" class="btn soft" id="mark-all">✓ Marcar a todo el grupo presente</button>
+    <div class="attendance-totals" aria-label="Totales de todo el grupo">
+      <span class="tot present"><b id="count-present">{{counts.get('Presente',0)}}</b> Presentes</span>
+      <span class="tot absent"><b id="count-absent">{{counts.get('Falta',0)}}</b> Faltas</span>
+      <span class="tot late"><b id="count-late">{{counts.get('Retardo',0)}}</b> Retardos</span>
+      <span class="tot justified"><b id="count-justified">{{counts.get('Justificada',0)}}</b> Justificadas</span>
+    </div>
+    <p class="attendance-hint">La búsqueda solo filtra la vista; los totales y el botón incluyen a todo el grupo.</p>
+  </div>
+  <div class="table-panel"><div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de asistencia"><table class="attendance-table">
+    <thead><tr><th>No.</th><th>Alumno</th><th>Matrícula</th><th>Estado</th><th>Observación</th></tr></thead>
+    <tbody>{% for st in students %}{% set r=records[st.id] %}<tr class="attendance-row" data-search="{{st.full_name}} {{st.control_number}}">
+      <td data-label="No.">{{st.list_number}}</td><td class="student-cell" data-label="Alumno">{{st.full_name}}</td><td data-label="Matrícula">{{st.control_number}}</td>
+      <td data-label="Estado"><select name="status_{{st.id}}" class="status-select" aria-label="Estado de {{st.full_name}}">{% for status in statuses %}<option value="{{status}}" {% if r.status==status %}selected{% endif %}>{{status}}</option>{% endfor %}</select></td>
+      <td data-label="Observación"><input class="note-input" name="note_{{st.id}}" value="{{r.note}}" placeholder="Opcional" aria-label="Observación de {{st.full_name}}"></td>
+    </tr>{% else %}<tr><td colspan="5" class="empty-cell">Este grupo todavía no tiene alumnos. <a class="section-link" href="{{url_for('group_detail',group_id=subject.group_id)}}">Agrega alumnos al grupo.</a></td></tr>{% endfor %}
+    <tr id="search-empty" hidden><td colspan="5" class="empty-cell">No se encontraron alumnos con esa búsqueda.</td></tr></tbody>
+  </table></div></div>
+  <div class="save-dock"><span>Fecha: {{selected}} · Revisa antes de guardar.</span><button class="btn primary" name="action" value="review" data-loading="Preparando revisión..." {% if not students %}disabled{% endif %}>Revisar pase de lista <span>→</span></button></div>
+</form>{% endblock %}
